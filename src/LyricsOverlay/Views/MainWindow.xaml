@@ -1,0 +1,616 @@
+<Window x:Class="LyricsOverlay.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="clr-namespace:LyricsOverlay.Views"
+        Title="Spotify Lyrics Overlay"
+        Width="1100" Height="760" MinWidth="900" MinHeight="600"
+        Background="{StaticResource WindowBg}"
+        Foreground="{StaticResource TextPrimary}"
+        FontFamily="Segoe UI Variable Text, Segoe UI"
+        WindowStartupLocation="CenterScreen"
+        Icon="pack://application:,,,/Assets/app.ico"
+        UseLayoutRounding="True">
+    <Window.Resources>
+        <views:HexToBrushConverter x:Key="HexBrush"/>
+        <views:PercentConverter x:Key="Percent"/>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="230"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- ============ Seitenleiste ============ -->
+        <Border Background="{StaticResource SidebarBg}">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="20,22,16,22">
+                    <Image Source="pack://application:,,,/Assets/app.png" Width="34" Height="34"/>
+                    <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="Lyrics Overlay" FontSize="16" FontWeight="Bold" Foreground="White"/>
+                        <TextBlock Text="für Spotify" FontSize="11.5" Foreground="{StaticResource TextMuted}"/>
+                    </StackPanel>
+                </StackPanel>
+                <TextBlock x:Name="VersionText" DockPanel.Dock="Bottom" Margin="22,0,0,16" FontSize="11" Foreground="{StaticResource TextMuted}"/>
+                <StackPanel>
+                    <RadioButton x:Name="NavDashboard" Style="{StaticResource NavButton}" Tag="dashboard" Checked="Nav_Checked" IsChecked="True">
+                        <TextBlock><Run Text="⌂  "/><Run Text="Dashboard"/></TextBlock>
+                    </RadioButton>
+                    <RadioButton x:Name="NavSpotify" Style="{StaticResource NavButton}" Tag="spotify" Checked="Nav_Checked">
+                        <TextBlock><Run Text="♫  "/><Run Text="Spotify-Verbindung"/></TextBlock>
+                    </RadioButton>
+                    <RadioButton x:Name="NavLyrics" Style="{StaticResource NavButton}" Tag="lyrics" Checked="Nav_Checked">
+                        <TextBlock><Run Text="≡  "/><Run Text="Lyrics-Einstellungen"/></TextBlock>
+                    </RadioButton>
+                    <RadioButton x:Name="NavDesign" Style="{StaticResource NavButton}" Tag="design" Checked="Nav_Checked">
+                        <TextBlock><Run Text="✎  "/><Run Text="Overlay-Design"/></TextBlock>
+                    </RadioButton>
+                    <RadioButton x:Name="NavModes" Style="{StaticResource NavButton}" Tag="modes" Checked="Nav_Checked">
+                        <TextBlock><Run Text="▤  "/><Run Text="Anzeige-Modi"/></TextBlock>
+                    </RadioButton>
+                    <RadioButton x:Name="NavHotkeys" Style="{StaticResource NavButton}" Tag="hotkeys" Checked="Nav_Checked">
+                        <TextBlock><Run Text="⌨  "/><Run Text="Tastenkombinationen"/></TextBlock>
+                    </RadioButton>
+                    <RadioButton x:Name="NavAutostart" Style="{StaticResource NavButton}" Tag="autostart" Checked="Nav_Checked">
+                        <TextBlock><Run Text="⏻  "/><Run Text="Autostart"/></TextBlock>
+                    </RadioButton>
+                    <RadioButton x:Name="NavGeneral" Style="{StaticResource NavButton}" Tag="general" Checked="Nav_Checked">
+                        <TextBlock><Run Text="⚙  "/><Run Text="Allgemein"/></TextBlock>
+                    </RadioButton>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- ============ Inhalt ============ -->
+        <ScrollViewer x:Name="PageScroll" Grid.Column="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <Grid Margin="36,28,36,28">
+
+                <!-- ===== Dashboard ===== -->
+                <StackPanel x:Name="PageDashboard">
+                    <TextBlock Style="{StaticResource H1}" Text="Dashboard"/>
+                    <TextBlock Style="{StaticResource Subtitle}" Text="Aktuelle Wiedergabe und Status auf einen Blick."/>
+
+                    <Border Style="{StaticResource Card}" Padding="20">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Border Width="120" Height="120" CornerRadius="10" Background="#2A2A2D" ClipToBounds="True" Margin="0,0,20,0">
+                                <Grid>
+                                    <TextBlock Text="♪" FontSize="44" Foreground="#55FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    <Image x:Name="DashCover" Stretch="UniformToFill"/>
+                                </Grid>
+                            </Border>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock x:Name="DashPlayState" FontSize="11.5" Foreground="{StaticResource Accent}" FontWeight="SemiBold" Text="NICHTS SPIELT"/>
+                                <TextBlock x:Name="DashTitle" FontSize="24" FontWeight="Bold" Foreground="White" TextTrimming="CharacterEllipsis" Margin="0,4,0,2" Text="—"/>
+                                <TextBlock x:Name="DashArtist" FontSize="14" Foreground="{StaticResource TextSecondary}" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock x:Name="DashAlbum" FontSize="12" Foreground="{StaticResource TextMuted}" TextTrimming="CharacterEllipsis" Margin="0,2,0,10"/>
+                                <Grid>
+                                    <Border Height="4" CornerRadius="2" Background="#33FFFFFF"/>
+                                    <Border x:Name="DashProgress" Height="4" CornerRadius="2" Background="{StaticResource Accent}" HorizontalAlignment="Left" Width="0"/>
+                                </Grid>
+                                <TextBlock x:Name="DashTime" FontSize="11" Foreground="{StaticResource TextMuted}" Margin="0,4,0,0"/>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <UniformGrid Columns="4" Margin="-6,0,-6,8">
+                        <Border Style="{StaticResource Card}" Margin="6,0,6,6">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource Hint}" Text="Spotify-Verbindung"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                                    <Ellipse x:Name="DashConnDot" Width="9" Height="9" Fill="Gray" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                    <TextBlock x:Name="DashConn" FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap" Foreground="White"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource Card}" Margin="6,0,6,6">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource Hint}" Text="Overlay-Modus"/>
+                                <TextBlock x:Name="DashMode" FontSize="14" FontWeight="SemiBold" Margin="0,6,0,0" Foreground="White"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource Card}" Margin="6,0,6,6">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource Hint}" Text="Overlay"/>
+                                <TextBlock x:Name="DashOverlay" FontSize="14" FontWeight="SemiBold" Margin="0,6,0,0" Foreground="White"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource Card}" Margin="6,0,6,6">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource Hint}" Text="Lyrics"/>
+                                <TextBlock x:Name="DashLyrics" FontSize="13" FontWeight="SemiBold" Margin="0,6,0,0" TextWrapping="Wrap" Foreground="White"/>
+                            </StackPanel>
+                        </Border>
+                    </UniformGrid>
+
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource H2}" Text="Schnellzugriff"/>
+                            <WrapPanel>
+                                <Button x:Name="BtnDashToggle" Click="BtnDashToggle_Click" Content="Overlay ausblenden" Margin="0,0,8,8"/>
+                                <Button Click="BtnDashMode_Click" Content="Modus wechseln" Margin="0,0,8,8"/>
+                                <Button x:Name="BtnDashPause" Click="BtnDashPause_Click" Content="Overlay pausieren" Margin="0,0,8,8"/>
+                                <Button x:Name="BtnDashClick" Click="BtnDashClick_Click" Content="Durchklicken ein" Margin="0,0,8,8"/>
+                                <Button Click="BtnImport_Click" Content="LRC/TXT importieren …" Margin="0,0,8,8"/>
+                            </WrapPanel>
+                            <TextBlock x:Name="DashStatus" Style="{StaticResource Hint}" Margin="0,4,0,0"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- ===== Spotify ===== -->
+                <StackPanel x:Name="PageSpotify" Visibility="Collapsed">
+                    <TextBlock Style="{StaticResource H1}" Text="Spotify-Verbindung"/>
+                    <TextBlock Style="{StaticResource Subtitle}" Text="Verbindung über die offizielle Spotify Web API (OAuth mit PKCE). Deine Zugangsdaten werden verschlüsselt nur auf diesem PC gespeichert."/>
+
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource H2}" Text="Status"/>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                                <Ellipse x:Name="SpDot" Width="10" Height="10" Fill="Gray" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                <TextBlock x:Name="SpStatus" Style="{StaticResource Body}" FontWeight="SemiBold"/>
+                            </StackPanel>
+                            <TextBlock x:Name="SpDetail" Style="{StaticResource Hint}" Margin="0,0,0,12"/>
+                            <StackPanel Orientation="Horizontal">
+                                <Button x:Name="BtnLogin" Style="{StaticResource AccentButton}" Click="BtnLogin_Click" Content="Mit Spotify verbinden" Padding="22,9"/>
+                                <Button x:Name="BtnCancelLogin" Click="BtnCancelLogin_Click" Content="Abbrechen" Visibility="Collapsed"/>
+                                <Button x:Name="BtnLogout" Style="{StaticResource DangerButton}" Click="BtnLogout_Click" Content="Abmelden"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource H2}" Text="Einrichtung (einmalig)"/>
+                            <TextBlock Style="{StaticResource Body}" Margin="0,0,0,10" Foreground="{StaticResource TextSecondary}">
+                                1. Öffne das Spotify-Entwickler-Dashboard und melde dich mit deinem Spotify-Konto an.<LineBreak/>
+                                2. Klicke auf „Create app“. Name und Beschreibung frei wählen (z. B. „Lyrics Overlay“).<LineBreak/>
+                                3. Trage bei „Redirect URIs“ genau die Adresse unten ein und klicke auf „Add“.<LineBreak/>
+                                4. Bei „Which API/SDKs are you planning to use?“ „Web API“ ankreuzen, Bedingungen akzeptieren, speichern.<LineBreak/>
+                                5. In den App-Einstellungen die „Client ID“ kopieren und hier einfügen. Dann „Mit Spotify verbinden“.
+                            </TextBlock>
+                            <Button Click="BtnOpenDashboard_Click" Content="Spotify-Dashboard öffnen ↗" HorizontalAlignment="Left" Margin="0,0,0,16"/>
+
+                            <Grid Margin="0,0,0,10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="130"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Style="{StaticResource Label}" Text="Client ID"/>
+                                <TextBox x:Name="TbClientId" Grid.Column="1" TextChanged="TbClientId_TextChanged"/>
+                            </Grid>
+                            <Grid Margin="0,0,0,10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="130"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Style="{StaticResource Label}" Text="Redirect URI"/>
+                                <TextBox x:Name="TbRedirect" Grid.Column="1" IsReadOnly="True"/>
+                                <Button Grid.Column="2" Click="BtnCopyRedirect_Click" Content="Kopieren" Margin="8,0,0,0"/>
+                            </Grid>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="130"/>
+                                    <ColumnDefinition Width="100"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Style="{StaticResource Label}" Text="Port"/>
+                                <TextBox x:Name="TbPort" Grid.Column="1" LostFocus="TbPort_LostFocus"/>
+                                <TextBlock Grid.Column="2" Style="{StaticResource Hint}" Margin="12,0,0,0" VerticalAlignment="Center"
+                                           Text="Nur ändern, wenn der Port belegt ist – dann auch die Redirect URI im Dashboard anpassen."/>
+                            </Grid>
+                            <TextBlock Style="{StaticResource Hint}" Margin="0,14,0,0"
+                                       Text="Hinweis: Spotify verlangt für eigene Entwickler-Apps ein Premium-Konto des App-Inhabers. Wenn du die App mit deinem eigenen Premium-Konto anlegst, ist nichts weiter nötig."/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource H2}" Text="Song-Erkennung"/>
+                            <Grid Margin="0,0,0,12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="130"/>
+                                    <ColumnDefinition Width="320"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Style="{StaticResource Label}" Text="Quelle"/>
+                                <ComboBox x:Name="CbSource" Grid.Column="1" SelectionChanged="CbSource_SelectionChanged">
+                                    <ComboBoxItem Content="Automatisch (Web API, sonst Windows)"/>
+                                    <ComboBoxItem Content="Nur Spotify Web API"/>
+                                    <ComboBoxItem Content="Nur Windows-Mediensteuerung"/>
+                                </ComboBox>
+                            </Grid>
+                            <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,14"
+                                       Text="Die Windows-Mediensteuerung liest den Song direkt aus der Spotify-Desktop-App – ohne Internet und ohne Anmeldung, aber ohne Albumcover und mit etwas ungenauerer Position."/>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="130"/>
+                                    <ColumnDefinition Width="320"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Style="{StaticResource Label}" Text="Abfrage alle"/>
+                                <Slider x:Name="SlPoll" Grid.Column="1" Minimum="1" Maximum="10" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="SlPoll_ValueChanged"/>
+                                <TextBlock x:Name="LbPoll" Grid.Column="2" Style="{StaticResource Label}" Margin="12,0,0,0"/>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- ===== Lyrics ===== -->
+                <StackPanel x:Name="PageLyrics" Visibility="Collapsed">
+                    <TextBlock Style="{StaticResource H1}" Text="Lyrics-Einstellungen"/>
+                    <TextBlock Style="{StaticResource Subtitle}" Text="Songtexte stammen aus der offenen Datenbank LRCLIB. Fehlt ein Text, kannst du eigene LRC- oder TXT-Dateien importieren."/>
+
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource H2}" Text="Aktueller Song"/>
+                            <TextBlock x:Name="LyCurrent" Style="{StaticResource Body}" FontWeight="SemiBold"/>
+                            <TextBlock x:Name="LyStatus" Style="{StaticResource Hint}" Margin="0,4,0,12"/>
+                            <WrapPanel>
+                                <Button Click="BtnImport_Click" Content="LRC/TXT importieren …" Margin="0,0,8,8"/>
+                                <Button x:Name="BtnRemoveCustom" Click="BtnRemoveCustom_Click" Content="Eigene Datei entfernen" Margin="0,0,8,8"/>
+                                <Button Click="BtnReload_Click" Content="Neu suchen" Margin="0,0,8,8"/>
+                            </WrapPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource H2}" Text="Synchronisationskorrektur"/>
+                            <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,12" Text="Läuft der Text vor oder hinter der Musik her, kannst du ihn hier verschieben. Plus = Text erscheint später, Minus = früher."/>
+                            <Grid Margin="0,0,0,12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="170"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="90"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Style="{StaticResource Label}" Text="Für alle Songs"/>
+                                <Slider x:Name="SlGlobalOffset" Grid.Column="1" Minimum="-5000" Maximum="5000" TickFrequency="50" IsSnapToTickEnabled="True" ValueChanged="SlGlobalOffset_ValueChanged"/>
+                                <TextBlock x:Name="LbGlobalOffset" Grid.Column="2" Style="{StaticResource Label}" Margin="12,0,0,0"/>
+                            </Grid>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Style="{StaticResource Label}" Text="Nur dieser Song:" Width="158"/>
+                                <Button Content="−0,5 s" Click="BtnOffset_Click" Tag="-500"/>
+                                <Button Content="−0,1 s" Click="BtnOffset_Click" Tag="-100"/>
+                                <Button Content="+0,1 s" Click="BtnOffset_Click" Tag="100"/>
+                                <Button Content="+0,5 s" Click="BtnOffset_Click" Tag="500"/>
+                                <Button Content="Zurücksetzen" Click="BtnOffsetReset_Click"/>
+                                <TextBlock x:Name="LbTrackOffset" Style="{StaticResource Label}" Margin="8,0,0,0"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource H2}" Text="Suche und Zwischenspeicher"/>
+                            <CheckBox x:Name="CkPreferSynced" Content="Synchronisierte Lyrics bevorzugen" Click="LyricsOption_Click"/>
+                            <CheckBox x:Name="CkUseCache" Content="Lyrics zwischenspeichern (schneller, weniger Anfragen)" Click="LyricsOption_Click"/>
+                            <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                                <Button Click="BtnClearCache_Click" Content="Zwischenspeicher leeren"/>
+                                <TextBlock x:Name="LbCache" Style="{StaticResource Hint}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- ===== Design-Editor ===== -->
+                <Grid x:Name="PageDesign" Visibility="Collapsed">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource H1}" Text="Overlay-Design"/>
+                        <TextBlock Style="{StaticResource Subtitle}" Text="Jeder Anzeige-Modus hat sein eigenes Design. Änderungen siehst du sofort in der Vorschau – und im Overlay, wenn du den aktiven Modus bearbeitest."/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,14">
+                        <TextBlock Style="{StaticResource Label}" Text="Modus bearbeiten:"/>
+                        <ComboBox x:Name="CbEditMode" Width="180" SelectionChanged="CbEditMode_SelectionChanged">
+                            <ComboBoxItem Content="Minimal"/>
+                            <ComboBoxItem Content="Karaoke"/>
+                            <ComboBoxItem Content="Normal"/>
+                        </ComboBox>
+                        <Button Click="BtnActivateEditMode_Click" x:Name="BtnActivateEditMode" Content="Diesen Modus aktivieren" Margin="12,0,0,0"/>
+                        <Button Click="BtnResetStyle_Click" Content="Standard wiederherstellen"/>
+                    </StackPanel>
+
+                    <Grid Grid.Row="2">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="20"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel x:Name="DesignEditor">
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource H2}" Text="Schrift"/>
+                                    <Grid Margin="0,0,0,8">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="120"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                        <TextBlock Style="{StaticResource Label}" Text="Schriftart"/>
+                                        <ComboBox x:Name="CbFont" Grid.Column="1" SelectedValue="{Binding FontFamily, Mode=TwoWay}" MaxDropDownHeight="360"/>
+                                    </Grid>
+                                    <Grid Margin="0,0,0,8">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="120"/><ColumnDefinition Width="*"/><ColumnDefinition Width="56"/></Grid.ColumnDefinitions>
+                                        <TextBlock Style="{StaticResource Label}" Text="Schriftgröße"/>
+                                        <Slider Grid.Column="1" Minimum="10" Maximum="72" Value="{Binding FontSize, Mode=TwoWay}" SmallChange="1" LargeChange="2"/>
+                                        <TextBlock Grid.Column="2" Style="{StaticResource Label}" Margin="10,0,0,0" Text="{Binding FontSize, StringFormat={}{0:0} pt}"/>
+                                    </Grid>
+                                    <Grid Margin="0,0,0,8">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="120"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                        <TextBlock Style="{StaticResource Label}" Text="Schriftstärke"/>
+                                        <ComboBox x:Name="CbWeight" Grid.Column="1" SelectedValuePath="Tag" SelectedValue="{Binding FontWeight, Mode=TwoWay}">
+                                            <ComboBoxItem Content="Dünn" Tag="Thin"/>
+                                            <ComboBoxItem Content="Leicht" Tag="Light"/>
+                                            <ComboBoxItem Content="Normal" Tag="Normal"/>
+                                            <ComboBoxItem Content="Mittel" Tag="Medium"/>
+                                            <ComboBoxItem Content="Halbfett" Tag="SemiBold"/>
+                                            <ComboBoxItem Content="Fett" Tag="Bold"/>
+                                            <ComboBoxItem Content="Extrafett" Tag="ExtraBold"/>
+                                            <ComboBoxItem Content="Schwarz" Tag="Black"/>
+                                        </ComboBox>
+                                    </Grid>
+                                    <Grid Margin="0,0,0,8">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="120"/><ColumnDefinition Width="*"/><ColumnDefinition Width="56"/></Grid.ColumnDefinitions>
+                                        <TextBlock Style="{StaticResource Label}" Text="Zeilenabstand"/>
+                                        <Slider Grid.Column="1" Minimum="0.9" Maximum="2.5" Value="{Binding LineSpacing, Mode=TwoWay}" SmallChange="0.05" LargeChange="0.1"/>
+                                        <TextBlock Grid.Column="2" Style="{StaticResource Label}" Margin="10,0,0,0" Text="{Binding LineSpacing, StringFormat={}{0:0.00}×}"/>
+                                    </Grid>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="120"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                        <TextBlock Style="{StaticResource Label}" Text="Ausrichtung"/>
+                                        <ComboBox x:Name="CbAlign" Grid.Column="1" SelectedValuePath="Tag" SelectedValue="{Binding Alignment, Mode=TwoWay}"/>
+                                    </Grid>
+                                    <CheckBox Content="Textschatten (bessere Lesbarkeit auf hellem Hintergrund)" IsChecked="{Binding TextShadow, Mode=TwoWay}" Margin="0,10,0,0"/>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource H2}" Text="Farben"/>
+                                    <WrapPanel>
+                                        <StackPanel Margin="0,0,22,10">
+                                            <TextBlock Style="{StaticResource Hint}" Text="Schrift" Margin="0,0,0,4"/>
+                                            <Button Style="{StaticResource SwatchButton}" Tag="TextColor" Click="Swatch_Click" Background="{Binding TextColor, Converter={StaticResource HexBrush}}"/>
+                                        </StackPanel>
+                                        <StackPanel Margin="0,0,22,10">
+                                            <TextBlock Style="{StaticResource Hint}" Text="Hervorhebung" Margin="0,0,0,4"/>
+                                            <Button Style="{StaticResource SwatchButton}" Tag="HighlightColor" Click="Swatch_Click" Background="{Binding HighlightColor, Converter={StaticResource HexBrush}}"/>
+                                        </StackPanel>
+                                        <StackPanel Margin="0,0,22,10">
+                                            <TextBlock Style="{StaticResource Hint}" Text="Gesungene Zeilen" Margin="0,0,0,4"/>
+                                            <Button Style="{StaticResource SwatchButton}" Tag="PastColor" Click="Swatch_Click" Background="{Binding PastColor, Converter={StaticResource HexBrush}}"/>
+                                        </StackPanel>
+                                        <StackPanel Margin="0,0,22,10">
+                                            <TextBlock Style="{StaticResource Hint}" Text="Hintergrund" Margin="0,0,0,4"/>
+                                            <Button Style="{StaticResource SwatchButton}" Tag="BackgroundColor" Click="Swatch_Click" Background="{Binding BackgroundColor, Converter={StaticResource HexBrush}}"/>
+                                        </StackPanel>
+                                    </WrapPanel>
+                                    <Grid Margin="0,4,0,0">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="120"/><ColumnDefinition Width="*"/><ColumnDefinition Width="56"/></Grid.ColumnDefinitions>
+                                        <TextBlock Style="{StaticResource Label}" Text="Deckkraft"/>
+                                        <Slider Grid.Column="1" Minimum="0" Maximum="1" Value="{Binding BackgroundOpacity, Mode=TwoWay}" SmallChange="0.05" LargeChange="0.1"/>
+                                        <TextBlock Grid.Column="2" Style="{StaticResource Label}" Margin="10,0,0,0" Text="{Binding BackgroundOpacity, Converter={StaticResource Percent}}"/>
+                                    </Grid>
+                                    <TextBlock Style="{StaticResource Hint}" Margin="0,6,0,0" Text="Deckkraft 0 % = Hintergrund vollständig transparent (ideal für Spiele)."/>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource H2}" Text="Fenster"/>
+                                    <Grid Margin="0,0,0,8">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="120"/><ColumnDefinition Width="*"/><ColumnDefinition Width="56"/></Grid.ColumnDefinitions>
+                                        <TextBlock Style="{StaticResource Label}" Text="Eckenradius"/>
+                                        <Slider Grid.Column="1" Minimum="0" Maximum="40" Value="{Binding CornerRadius, Mode=TwoWay}" SmallChange="1" LargeChange="4"/>
+                                        <TextBlock Grid.Column="2" Style="{StaticResource Label}" Margin="10,0,0,0" Text="{Binding CornerRadius, StringFormat={}{0:0} px}"/>
+                                    </Grid>
+                                    <CheckBox Content="Fensterschatten" IsChecked="{Binding WindowShadow, Mode=TwoWay}"/>
+                                    <Grid Margin="0,10,0,8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="120"/><ColumnDefinition Width="80"/><ColumnDefinition Width="24"/><ColumnDefinition Width="80"/><ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Style="{StaticResource Label}" Text="Größe (B × H)"/>
+                                        <TextBox Grid.Column="1" Text="{Binding Width, Mode=TwoWay, UpdateSourceTrigger=LostFocus, StringFormat={}{0:0}}"/>
+                                        <TextBlock Grid.Column="2" Text="×" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{StaticResource TextMuted}"/>
+                                        <TextBox Grid.Column="3" Text="{Binding Height, Mode=TwoWay, UpdateSourceTrigger=LostFocus, StringFormat={}{0:0}}"/>
+                                    </Grid>
+                                    <Grid Margin="0,0,0,8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="120"/><ColumnDefinition Width="80"/><ColumnDefinition Width="24"/><ColumnDefinition Width="80"/><ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Style="{StaticResource Label}" Text="Position (X, Y)"/>
+                                        <TextBox Grid.Column="1" Text="{Binding Left, Mode=TwoWay, UpdateSourceTrigger=LostFocus, StringFormat={}{0:0}}"/>
+                                        <TextBlock Grid.Column="2" Text="," HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{StaticResource TextMuted}"/>
+                                        <TextBox Grid.Column="3" Text="{Binding Top, Mode=TwoWay, UpdateSourceTrigger=LostFocus, StringFormat={}{0:0}}"/>
+                                        <Button Grid.Column="4" Content="Zentrieren" Click="BtnCenter_Click" HorizontalAlignment="Left" Margin="12,0,0,0"/>
+                                    </Grid>
+                                    <TextBlock Style="{StaticResource Hint}" Text="Tipp: Du kannst das Overlay auch direkt mit der Maus verschieben und an den Rändern in der Größe ändern."/>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource H2}" Text="Animationen"/>
+                                    <CheckBox Content="Sanfte Animationen" IsChecked="{Binding Animations, Mode=TwoWay}"/>
+                                    <Grid Margin="0,8,0,0">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="120"/><ColumnDefinition Width="*"/><ColumnDefinition Width="70"/></Grid.ColumnDefinitions>
+                                        <TextBlock Style="{StaticResource Label}" Text="Dauer"/>
+                                        <Slider Grid.Column="1" Minimum="80" Maximum="900" Value="{Binding AnimationMs, Mode=TwoWay}" SmallChange="10" LargeChange="50"/>
+                                        <TextBlock Grid.Column="2" Style="{StaticResource Label}" Margin="10,0,0,0" Text="{Binding AnimationMs, StringFormat={}{0} ms}"/>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- Live-Vorschau -->
+                        <StackPanel Grid.Column="2">
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource H2}" Text="Live-Vorschau"/>
+                                    <Border x:Name="PreviewBackdrop" CornerRadius="10" Height="380" ClipToBounds="True">
+                                        <Border.Background>
+                                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                                <GradientStop Color="#3A4E7A" Offset="0"/>
+                                                <GradientStop Color="#7A3A62" Offset="0.55"/>
+                                                <GradientStop Color="#C98A3A" Offset="1"/>
+                                            </LinearGradientBrush>
+                                        </Border.Background>
+                                        <Border x:Name="PreviewFrame" Margin="18" VerticalAlignment="Center" HorizontalAlignment="Stretch" Height="260">
+                                            <DockPanel x:Name="PreviewContent" Margin="16,10">
+                                                <StackPanel x:Name="PreviewHeader" DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
+                                                    <Border x:Name="PreviewCover" Width="36" Height="36" CornerRadius="6" Margin="0,0,10,0">
+                                                        <Border.Background>
+                                                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                                                <GradientStop Color="#1ED760" Offset="0"/>
+                                                                <GradientStop Color="#0B6B3A" Offset="1"/>
+                                                            </LinearGradientBrush>
+                                                        </Border.Background>
+                                                    </Border>
+                                                    <StackPanel VerticalAlignment="Center">
+                                                        <TextBlock x:Name="PreviewTitle" Text="Beispielsong" FontWeight="SemiBold"/>
+                                                        <TextBlock x:Name="PreviewArtist" Text="Beispiel-Interpret"/>
+                                                    </StackPanel>
+                                                </StackPanel>
+                                                <views:LyricsPresenter x:Name="PreviewPresenter"/>
+                                            </DockPanel>
+                                        </Border>
+                                    </Border>
+                                    <TextBlock Style="{StaticResource Hint}" Margin="0,10,0,0" Text="Die Vorschau zeigt einen Beispieltext auf buntem Hintergrund, damit du Transparenz und Lesbarkeit beurteilen kannst."/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Grid>
+                </Grid>
+
+                <!-- ===== Anzeige-Modi ===== -->
+                <StackPanel x:Name="PageModes" Visibility="Collapsed">
+                    <TextBlock Style="{StaticResource H1}" Text="Anzeige-Modi"/>
+                    <TextBlock x:Name="ModesSubtitle" Style="{StaticResource Subtitle}"/>
+
+                    <UniformGrid Columns="3" Margin="0,0,-10,16">
+                        <RadioButton x:Name="RbMinimal" Style="{StaticResource TileRadio}" GroupName="Mode" Click="ModeTile_Click" Tag="Minimal">
+                            <StackPanel>
+                                <TextBlock Text="Minimal" FontSize="16" FontWeight="Bold" Foreground="White"/>
+                                <TextBlock Style="{StaticResource Hint}" Margin="0,4,0,0" Text="Nur die aktuelle Zeile – klein und unauffällig. Ideal fürs Gaming."/>
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton x:Name="RbKaraoke" Style="{StaticResource TileRadio}" GroupName="Mode" Click="ModeTile_Click" Tag="Karaoke">
+                            <StackPanel>
+                                <TextBlock Text="Karaoke" FontSize="16" FontWeight="Bold" Foreground="White"/>
+                                <TextBlock Style="{StaticResource Hint}" Margin="0,4,0,0" Text="Aktuelle Zeile farbig, gesungene dezent, kommende darunter – mit sanftem Scrollen."/>
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton x:Name="RbNormal" Style="{StaticResource TileRadio}" GroupName="Mode" Click="ModeTile_Click" Tag="Normal">
+                            <StackPanel>
+                                <TextBlock Text="Normal" FontSize="16" FontWeight="Bold" Foreground="White"/>
+                                <TextBlock Style="{StaticResource Hint}" Margin="0,4,0,0" Text="Viele Zeilen gleichzeitig, aktuelle Zeile optional hervorgehoben."/>
+                            </StackPanel>
+                        </RadioButton>
+                    </UniformGrid>
+
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource H2}" Text="Minimal"/>
+                            <CheckBox x:Name="CkMinTitle" Content="Songtitel und Interpret anzeigen" Click="ModeOption_Click"/>
+                            <CheckBox x:Name="CkMinHighlight" Content="Zeile in Hervorhebungsfarbe anzeigen (sonst Schriftfarbe)" Click="ModeOption_Click"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource H2}" Text="Karaoke"/>
+                            <Grid Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="170"/><ColumnDefinition Width="260"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                <TextBlock Style="{StaticResource Label}" Text="Sichtbare Zeilen"/>
+                                <Slider x:Name="SlKaraokeLines" Grid.Column="1" Minimum="3" Maximum="15" TickFrequency="2" IsSnapToTickEnabled="True" ValueChanged="SlKaraokeLines_ValueChanged"/>
+                                <TextBlock x:Name="LbKaraokeLines" Grid.Column="2" Style="{StaticResource Label}" Margin="12,0,0,0"/>
+                            </Grid>
+                            <CheckBox x:Name="CkKarTitle" Content="Songtitel und Interpret anzeigen" Click="ModeOption_Click"/>
+                            <CheckBox x:Name="CkKarCover" Content="Albumcover anzeigen" Click="ModeOption_Click"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource H2}" Text="Normal"/>
+                            <CheckBox x:Name="CkNorHighlight" Content="Aktuelle Zeile hervorheben" Click="ModeOption_Click"/>
+                            <CheckBox x:Name="CkNorTitle" Content="Songtitel und Interpret anzeigen" Click="ModeOption_Click"/>
+                            <CheckBox x:Name="CkNorCover" Content="Albumcover anzeigen" Click="ModeOption_Click"/>
+                        </StackPanel>
+                    </Border>
+                    <TextBlock Style="{StaticResource Hint}" Text="Schriftart, Farben, Größe und Position stellst du je Modus unter „Overlay-Design“ ein."/>
+                </StackPanel>
+
+                <!-- ===== Tastenkombinationen ===== -->
+                <StackPanel x:Name="PageHotkeys" Visibility="Collapsed">
+                    <TextBlock Style="{StaticResource H1}" Text="Tastenkombinationen"/>
+                    <TextBlock Style="{StaticResource Subtitle}" Text="Globale Tastenkürzel funktionieren überall – auch im Spiel. Klicke in ein Feld und drücke die neue Kombination (mindestens Strg, Alt oder Win plus eine Taste)."/>
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel x:Name="HotkeyRows"/>
+                    </Border>
+                    <StackPanel Orientation="Horizontal">
+                        <Button Click="BtnHotkeysReset_Click" Content="Alle auf Standard zurücksetzen"/>
+                    </StackPanel>
+                    <TextBlock x:Name="LbHotkeyStatus" Style="{StaticResource Hint}" Margin="0,12,0,0" Foreground="{StaticResource Warning}"/>
+                </StackPanel>
+
+                <!-- ===== Autostart ===== -->
+                <StackPanel x:Name="PageAutostart" Visibility="Collapsed">
+                    <TextBlock Style="{StaticResource H1}" Text="Autostart"/>
+                    <TextBlock Style="{StaticResource Subtitle}" Text="Das Programm kann automatisch mit Windows starten und läuft dann unauffällig im Hintergrund (Symbol im Infobereich)."/>
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <CheckBox x:Name="CkAutostart" Content="Mit Windows starten" Click="CkAutostart_Click"/>
+                            <CheckBox x:Name="CkStartMinimized" Content="Beim Autostart nur das Overlay zeigen (Einstellungsfenster geschlossen lassen)" Click="CkStartMinimized_Click"/>
+                            <TextBlock Style="{StaticResource Hint}" Margin="0,12,0,0">
+                                Beim Start werden automatisch wiederhergestellt: Spotify-Verbindung, Position und Größe des Overlays,
+                                der zuletzt verwendete Anzeige-Modus und alle Design-Einstellungen.<LineBreak/>
+                                Der Autostart gilt nur für dein Windows-Benutzerkonto und benötigt keine Administratorrechte.
+                            </TextBlock>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- ===== Allgemein ===== -->
+                <StackPanel x:Name="PageGeneral" Visibility="Collapsed">
+                    <TextBlock Style="{StaticResource H1}" Text="Allgemeine Einstellungen"/>
+                    <TextBlock Style="{StaticResource Subtitle}" Text="Verhalten des Overlay-Fensters."/>
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <CheckBox x:Name="CkOverlayVisible" Content="Overlay anzeigen" Click="GeneralOption_Click"/>
+                            <CheckBox x:Name="CkClickThrough" Content="Durchklickbar (Mausklicks gehen an das Programm dahinter)" Click="GeneralOption_Click"/>
+                            <TextBlock x:Name="LbClickHint" Style="{StaticResource Hint}" Margin="50,0,0,6"/>
+                            <CheckBox x:Name="CkLock" Content="Position und Größe sperren" Click="GeneralOption_Click"/>
+                            <CheckBox x:Name="CkBorder" Content="Fensterrahmen anzeigen" Click="GeneralOption_Click"/>
+                            <TextBlock Style="{StaticResource Hint}" Margin="0,10,0,0" Text="Das Overlay bleibt immer im Vordergrund. Es funktioniert über Spielen im Modus „Randloses Fenster“ bzw. „Vollbild (Fenster)“ – im exklusiven Vollbildmodus kann Windows kein Fenster darüber anzeigen."/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource H2}" Text="Wartung"/>
+                            <WrapPanel>
+                                <Button Click="BtnOpenData_Click" Content="Datenordner öffnen" Margin="0,0,8,8"/>
+                                <Button Click="BtnOpenLog_Click" Content="Protokoll öffnen" Margin="0,0,8,8"/>
+                                <Button Click="BtnResetAll_Click" Style="{StaticResource DangerButton}" Content="Alle Einstellungen zurücksetzen" Margin="0,0,8,8"/>
+                            </WrapPanel>
+                            <TextBlock Style="{StaticResource Hint}" Margin="0,6,0,0" Text="Beim Zurücksetzen bleiben Spotify-Anmeldung, Client ID und importierte Songtexte erhalten."/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource H2}" Text="Über"/>
+                            <TextBlock x:Name="AboutText" Style="{StaticResource Hint}"/>
+                        </StackPanel>
+                    </Border>
+                    <Button Click="BtnExit_Click" Content="Programm beenden" HorizontalAlignment="Left" Style="{StaticResource DangerButton}"/>
+                </StackPanel>
+            </Grid>
+        </ScrollViewer>
+    </Grid>
+</Window>
