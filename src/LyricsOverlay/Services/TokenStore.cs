@@ -3,6 +3,7 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace LyricsOverlay.Services
 {
@@ -14,7 +15,8 @@ namespace LyricsOverlay.Services
         public string Scope { get; set; } = "";
         public string ClientId { get; set; } = "";
 
-        public bool IsExpiredSoon => DateTime.UtcNow >= ExpiresAtUtc.AddSeconds(-60);
+        [JsonIgnore]
+        public bool IsExpiredSoon => DateTime.UtcNow.AddSeconds(60) >= ExpiresAtUtc;
     }
 
     /// <summary>
