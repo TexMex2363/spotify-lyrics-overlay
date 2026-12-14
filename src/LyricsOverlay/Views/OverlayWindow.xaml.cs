@@ -36,9 +36,13 @@ namespace LyricsOverlay.Views
             MouseDoubleClick += (_, e) => { if (e.ChangedButton == MouseButton.Left) _app.OpenSettings(); };
 
             // Manche Vollbild-Programme drängen sich nach vorn – Topmost regelmäßig bekräftigen.
-            _topmostTimer = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromSeconds(4) };
+            _topmostTimer = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(500) };
             _topmostTimer.Tick += (_, _) => ReassertTopmost();
             IsVisibleChanged += (_, _) => { if (IsVisible) _topmostTimer.Start(); else _topmostTimer.Stop(); };
+            // Sofort nach vorn, wenn ein anderes Fenster (z. B. ein Spiel) in den Vordergrund kommt.
+            _fgProc = (_, _, _, _, _, _, _) => { try { Dispatcher.BeginInvoke(new Action(ReassertTopmost), DispatcherPriority.Send); } catch { } };
+            _fgHook = SetWinEventHook(EVENT_SYSTEM_FOREGROUND, EVENT_SYSTEM_FOREGROUND, IntPtr.Zero, _fgProc, 0, 0, WINEVENT_OUTOFCONTEXT);
+            Closed += (_, _) => { if (_fgHook != IntPtr.Zero) UnhookWinEvent(_fgHook); };
         }
 
         // ------------------------------------------------------------------ Einstellungen anwenden
@@ -266,7 +270,17 @@ namespace LyricsOverlay.Views
         private const int WM_NCHITTEST = 0x84;
         private const int HTLEFT = 10, HTRIGHT = 11, HTTOP = 12, HTTOPLEFT = 13, HTTOPRIGHT = 14, HTBOTTOM = 15, HTBOTTOMLEFT = 16, HTBOTTOMRIGHT = 17;
         private static readonly IntPtr HWND_TOPMOST = new(-1);
-        private const uint SWP_NOSIZE = 0x1, SWP_NOMOVE = 0x2, SWP_NOACTIVATE = 0x10;
+        private const uint SWP_NOSIZE = 0x1, SWP_NOMOVE = 0x2, SWP_NOACTIVATE = 0x10, SWP_SHOWWINDOW = 0x40;
+        private const uint EVENT_SYSTEM_FOREGROUND = 0x3, WINEVENT_OUTOFCONTEXT = 0;
+        private delegate void WinEventProc(IntPtr hook, uint evt, IntPtr hwnd, int idObject, int idChild, uint thread, uint time);
+        private WinEventProc? _fgProc;
+        private IntPtr _fgHook;
+
+        [DllImport("user32.dll")]
+        private static extern IntPtr SetWinEventHook(uint min, uint max, IntPtr mod, WinEventProc proc, uint pid, uint tid, uint flags);
+
+        [DllImport("user32.dll")]
+        private static extern bool UnhookWinEvent(IntPtr hook);
 
         [DllImport("user32.dll", EntryPoint = "GetWindowLongPtrW")]
         private static extern IntPtr GetWindowLongPtr(IntPtr hWnd, int nIndex);
@@ -299,7 +313,7 @@ namespace LyricsOverlay.Views
         public void ReassertTopmost()
         {
             if (_hwnd != IntPtr.Zero && IsVisible)
-                SetWindowPos(_hwnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+                SetWindowPos(_hwnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_SHOWWINDOW);
         }
 
         private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)

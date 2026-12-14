@@ -248,4 +248,26 @@ namespace LyricsOverlay.Tests
             Assert.False(HotkeyService.TryGetVirtualKey("KeinGültigerName", out _));
         }
     }
+
+    public class UpdateTests
+    {
+        private const string Json = "{\"tag_name\":\"v1.0.9\",\"assets\":[{\"name\":\"SpotifyLyricsOverlay-1.0.9-portable.exe\",\"browser_download_url\":\"https://github.com/TexMex2363/x/p.exe\"},{\"name\":\"SpotifyLyricsOverlay-Setup-1.0.9.exe\",\"browser_download_url\":\"https://github.com/TexMex2363/x/s.exe\"}]}";
+
+        [Fact]
+        public void FindsNewerSetup()
+        {
+            using var d = System.Text.Json.JsonDocument.Parse(Json);
+            var u = LyricsOverlay.Services.UpdateService.ParseRelease(d.RootElement, new Version(1, 0, 4));
+            Assert.NotNull(u);
+            Assert.Equal(new Version(1, 0, 9), u!.Version);
+            Assert.EndsWith("s.exe", u.DownloadUrl);
+        }
+
+        [Fact]
+        public void IgnoresSameOrOlder()
+        {
+            using var d = System.Text.Json.JsonDocument.Parse(Json);
+            Assert.Null(LyricsOverlay.Services.UpdateService.ParseRelease(d.RootElement, new Version(1, 0, 9)));
+        }
+    }
 }

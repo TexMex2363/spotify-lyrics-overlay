@@ -76,6 +76,7 @@ namespace LyricsOverlay
             if (Settings.OverlayVisible) _overlay.Show();
 
             Monitor.Start();
+            StartUpdateChecks();
 
             bool showMain = !Settings.FirstRunDone || !(startedByAutostart && Settings.StartMinimized);
             if (!Session.HasClientId) showMain = true;
@@ -87,6 +88,34 @@ namespace LyricsOverlay
             }
             if (Hotkeys.FailedActions.Count > 0)
                 _tray.ShowInfo("Tastenkombination belegt", "Mindestens eine Tastenkombination wird bereits von einem anderen Programm verwendet. Du kannst sie in den Einstellungen ändern.");
+        }
+
+        private System.Windows.Threading.DispatcherTimer? _updateTimer;
+        private bool _updateAsked;
+
+        private void StartUpdateChecks()
+        {
+            _updateTimer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(30) };
+            _updateTimer.Tick += async (_, _) =>
+            {
+                _updateTimer!.Interval = TimeSpan.FromHours(6);
+                if (_updateAsked) return;
+                var info = await Services.UpdateService.CheckAsync();
+                if (info == null) return;
+                _updateAsked = true;
+                var r = System.Windows.MessageBox.Show(
+                    $"Es gibt eine neue Version ({info.Version}). Du hast {Services.UpdateService.CurrentVersion}.\n\nJetzt aktualisieren? Die App startet danach automatisch neu.",
+                    "Spotify Lyrics Overlay", System.Windows.MessageBoxButton.YesNo, System.Windows.MessageBoxImage.Information);
+                if (r == System.Windows.MessageBoxResult.Yes)
+                {
+                    if (!await Services.UpdateService.DownloadAndInstallAsync(info))
+                        System.Windows.MessageBox.Show("Das Update konnte nicht geladen werden. Es wird später erneut versucht.", "Spotify Lyrics Overlay");
+                    else return;
+                }
+                _updateAsked = false;
+                _updateTimer.Interval = TimeSpan.FromHours(24);
+            };
+            _updateTimer.Start();
         }
 
         public void SaveSettingsSoon() => SettingsService.SaveSoon();
