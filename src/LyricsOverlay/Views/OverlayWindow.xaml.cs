@@ -40,7 +40,7 @@ namespace LyricsOverlay.Views
             _topmostTimer.Tick += (_, _) => ReassertTopmost();
             IsVisibleChanged += (_, _) => { if (IsVisible) _topmostTimer.Start(); else _topmostTimer.Stop(); };
             // Sofort nach vorn, wenn ein anderes Fenster (z. B. ein Spiel) in den Vordergrund kommt.
-            _fgProc = (_, _, _, _, _, _, _) => { try { Dispatcher.BeginInvoke(new Action(ReassertTopmost), DispatcherPriority.Send); } catch { } };
+            _fgProc = (_, _, hwnd, _, _, _, _) => { try { LogForeground(hwnd); Dispatcher.BeginInvoke(new Action(ReassertTopmost), DispatcherPriority.Send); } catch { } };
             _fgHook = SetWinEventHook(EVENT_SYSTEM_FOREGROUND, EVENT_SYSTEM_FOREGROUND, IntPtr.Zero, _fgProc, 0, 0, WINEVENT_OUTOFCONTEXT);
             Closed += (_, _) => { if (_fgHook != IntPtr.Zero) UnhookWinEvent(_fgHook); };
         }
@@ -308,6 +308,27 @@ namespace LyricsOverlay.Views
             ex = enabled ? ex | WS_EX_TRANSPARENT : ex & ~WS_EX_TRANSPARENT;
             SetWindowLongPtr(_hwnd, GWL_EXSTYLE, new IntPtr(ex));
             Cursor = enabled ? null : (_app.Settings.LockPosition ? Cursors.Arrow : Cursors.SizeAll);
+        }
+
+        [DllImport("user32.dll")] private static extern bool GetWindowRect(IntPtr hWnd, out RECT rect);
+        [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint pid);
+        [StructLayout(LayoutKind.Sequential)] private struct RECT { public int Left, Top, Right, Bottom; }
+
+        // Diagnose: schreibt ins Protokoll, welches Programm in den Vordergrund kam und ob es den ganzen Bildschirm füllt.
+        private void LogForeground(IntPtr hwnd)
+        {
+            try
+            {
+                if (hwnd == IntPtr.Zero || hwnd == _hwnd) return;
+                GetWindowThreadProcessId(hwnd, out var pid);
+                string name = "?";
+                try { name = System.Diagnostics.Process.GetProcessById((int)pid).ProcessName; } catch { }
+                GetWindowRect(hwnd, out var r);
+                int w = r.Right - r.Left, h = r.Bottom - r.Top;
+                bool full = w >= System.Windows.SystemParameters.PrimaryScreenWidth * 0.98 && h >= System.Windows.SystemParameters.PrimaryScreenHeight * 0.98;
+                Services.Log.Info($"Vordergrund: {name} ({w}x{h}{(full ? ", Vollbild" : "")})");
+            }
+            catch { }
         }
 
         public void ReassertTopmost()
